@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grocyfy Lanka – Fresh Groceries Delivered in 30 Minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">🛒</div>
+    <div class="loader-text">Grocyfy <span>Lanka</span></div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- STICKY HEADER -->
+<header class="header" id="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🛒</span>
+      <span class="logo-text">Grocyfy <strong>Lanka</strong></span>
+    </div>
+
+    <div class="location-pill">
+      <span class="loc-icon">📍</span>
+      <span id="location-text">Colombo 03, WP</span>
+      <span class="loc-arrow">▾</span>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search for rice, dhal, coconut..." id="searchInput" autocomplete="off">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#categories">Categories</a>
+      <a href="#deals">Deals</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-login" onclick="openModal('loginModal')">Login</button>
+      <button class="cart-btn" onclick="toggleCart()">
+        <span class="cart-icon">🛒</span>
+        <span class="cart-badge" id="cartBadge">0</span>
+        <span class="cart-total" id="cartTotal">Rs. 0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<aside class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h2>Your Cart 🛒</h2>
+    <button onclick="toggleCart()" class="cart-close">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🛍️</div>
+      <p>Your cart is empty</p>
+      <span>Add items to get started!</span>
+    </div>
+    <div id="cartItems"></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal">Rs. 0</span></div>
+      <div class="summary-row"><span>Delivery</span><span class="free-tag">FREE</span></div>
+      <div class="summary-row total-row"><span>Total</span><span id="summaryTotal">Rs. 0</span></div>
+    </div>
+    <button class="btn-checkout" onclick="openModal('checkoutModal')">Proceed to Checkout →</button>
+  </div>
+</aside>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-blob blob1"></div>
+    <div class="hero-blob blob2"></div>
+    <div class="hero-blob blob3"></div>
+    <div class="hero-pattern"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🇱🇰 Sri Lanka's #1 Grocery App</div>
+    <h1 class="hero-title">
+      Fresh Groceries<br><span class="hero-accent">Delivered in</span><br>
+      <span class="hero-timer-text">30 Minutes</span>
+    </h1>
+    <p class="hero-subtitle">From local kades to premium supermarkets — rice, vegetables, spices, dairy & more delivered to your door. Cash on Delivery available!</p>
+    <div class="hero-cta">
+      <div class="hero-search">
+        <span>📍</span>
+        <input type="text" placeholder="Enter your address to start..." id="heroAddress">
+        <button onclick="scrollToShop()">Shop Now</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong>50,000+</strong><span>Happy Customers</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>5,000+</strong><span>Products</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>25+</strong><span>Cities</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>30 min</strong><span>Avg Delivery</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="phone-mockup">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&q=80" alt="Grocery app" class="phone-img">
+          <div class="phone-overlay">
+            <div class="phone-badge">🚴 On the way!</div>
+            <div class="phone-eta">ETA: 18 min</div>
+          </div>
+        </div>
+      </div>
+      <div class="floating-card card1">
+        <span>🥬</span> Fresh Veggies
+        <small>Just arrived</small>
+      </div>
+      <div class="floating-card card2">
+        <span>⭐</span> 4.9 Rating
+        <small>10k+ reviews</small>
+      </div>
+      <div class="floating-card card3">
+        <span>💰</span> Cash on Delivery
+        <small>Available</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BADGES -->
+<section class="trust-section">
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-item">
+        <div class="trust-icon">⚡</div>
+        <div><strong>30-Min Delivery</strong><p>Express delivery across Colombo & major cities</p></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">💵</div>
+        <div><strong>Cash on Delivery</strong><p>Pay when your order arrives at your door</p></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🌿</div>
+        <div><strong>Farm Fresh</strong><p>Direct from local farms – 100% fresh guaranteed</p></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🔄</div>
+        <div><strong>Easy Returns</strong><p>Not satisfied? Full refund, no questions asked</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories-section" id="categories">
+  <div class="container">
+    <div class="section-header">
+      <h2>Shop by Category</h2>
+      <p>Everything you need from Sri Lanka's best local & national brands</p>
+    </div>
+    <div class="categories-grid" id="categoriesGrid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- DEALS BANNER -->
+<section class="deals-banner" id="deals">
+  <div class="deals-inner container">
+    <div class="deal-left">
+      <div class="deal-tag">🔥 Today's Special</div>
+      <h2>Up to 40% OFF<br>on Fresh Vegetables</h2>
+      <p>Local kade prices. Supermarket quality. Delivered in 30 mins.</p>
+      <button class="btn-deal" onclick="filterCategory('vegetables')">Grab the Deal →</button>
+    </div>
+    <div class="deal-right">
+      <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80" alt="Fresh vegetables deal" class="deal-img">
+      <div class="deal-countdown">
+        <span>Ends in:</span>
+        <div class="countdown" id="countdown">
+          <div><span id="cd-h">05</span><small>HRS</small></div>
+          <div class="cd-colon">:</div>
+          <div><span id="cd-m">23</span><small>MIN</small></div>
+          <div class="cd-colon">:</div>
+          <div><span id="cd-s">47</span><small>SEC</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT SHOP -->
+<section class="shop-section" id="shop">
+  <div class="container">
+    <div class="shop-header">
+      <div class="filter-tabs" id="filterTabs">
+        <!-- injected by JS -->
+      </div>
+      <div class="shop-sort">
+        <select id="sortSelect" onchange="sortProducts()">
+          <option value="default">Sort by</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      <!-- injected by JS -->
+    </div>
+    <button class="btn-load-more" id="loadMoreBtn" onclick="loadMore()">Load More Products</button>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>Grocery shopping made ridiculously easy</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">📍</div>
+        <h3>Enter Your Location</h3>
+        <p>Tell us where you are in Sri Lanka and we'll find the nearest stores</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">🛍️</div>
+        <h3>Pick Your Groceries</h3>
+        <p>Browse thousands of fresh items – from rice to rambutan, dhal to dairy</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon">💳</div>
+        <h3>Choose Payment</h3>
+        <p>Pay online or choose Cash on Delivery – whatever works for you</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-icon">🚴</div>
+        <h3>Fast Delivery</h3>
+        <p>Our riders deliver your fresh groceries within 30 minutes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>What Our Customers Say</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial">
+        <div class="t-stars">⭐⭐⭐⭐⭐</div>
+        <p>"Ordered vegetables at 8am, arrived by 8:25am. Freshest carrots I've seen! The app is so easy to use. This is genuinely better than going to the pola myself!"</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:#FF6B35">NK</div>
+          <div><strong>Nishanthi K.</strong><span>Colombo 07</span></div>
+        </div>
+      </div>
+      <div class="testimonial featured">
+        <div class="t-stars">⭐⭐⭐⭐⭐</div>
+        <p>"Cash on delivery is a lifesaver. I ordered weekly groceries – rice, coconut, spices – everything was perfectly packed and exactly as described. Will order again!"</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:#22C55E">RP</div>
+          <div><strong>Roshan P.</strong><span>Kandy</span></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="t-stars">⭐⭐⭐⭐⭐</div>
+        <p>"As a working mom, Grocyfy Lanka saves me 3 hours every week. The quality is always top-notch and prices are very reasonable. Highly recommend to everyone!"</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:#8B5CF6">AM</div>
+          <div><strong>Amara M.</strong><span>Galle</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APP DOWNLOAD BANNER -->
+<section class="app-section">
+  <div class="container">
+    <div class="app-inner">
+      <div class="app-content">
+        <div class="app-badge">📱 Mobile App</div>
+        <h2>Shop Even Faster<br>with Our App</h2>
+        <p>Get exclusive app-only deals, real-time tracking, and reorder your favorites with one tap.</p>
+        <div class="app-btns">
+          <button class="app-btn ios"><span>🍎</span><div><small>Download on the</small><strong>App Store</strong></div></button>
+          <button class="app-btn android"><span>🤖</span><div><small>Get it on</small><strong>Google Play</strong></div></button>
+        </div>
+      </div>
+      <div class="app-phones">
+        <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&q=80" alt="App preview" class="app-img">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="about">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-icon">🛒</span>
+          <span class="logo-text">Grocyfy <strong>Lanka</strong></span>
+        </div>
+        <p>Sri Lanka's fastest grocery delivery service. Fresh, affordable, and delivered in 30 minutes.</p>
+        <div class="social-links">
+          <a href="#">📘</a><a href="#">📸</a><a href="#">🐦</a><a href="#">▶️</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="#">About Us</a><a href="#">Careers</a><a href="#">Partner with Us</a><a href="#">Blog</a>
+      </div>
+      <div class="footer-links">
+        <h4>Categories</h4>
+        <a href="#">Vegetables & Fruits</a><a href="#">Rice & Grains</a><a href="#">Dairy & Eggs</a><a href="#">Spices & Seasonings</a>
+      </div>
+      <div class="footer-links">
+        <h4>Support</h4>
+        <a href="#">Help Center</a><a href="#">Track Order</a><a href="#">Returns & Refunds</a><a href="#">Contact Us</a>
+        <div class="footer-contact">
+          <p>📞 +94 11 234 5678</p>
+          <p>✉️ hello@grocyfy.lk</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Grocyfy Lanka Pvt Ltd. All rights reserved.</p>
+      <div class="payment-icons">
+        <span class="pay-icon">💳 Visa</span>
+        <span class="pay-icon">💳 Master</span>
+        <span class="pay-icon">📱 eZ Cash</span>
+        <span class="pay-icon">📱 mCash</span>
+        <span class="pay-icon cash-icon">💵 COD</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('login')">Login</button>
+      <button class="modal-tab" onclick="switchTab('register')">Register</button>
+    </div>
+    <div id="loginForm">
+      <h2>Welcome Back! 👋</h2>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+94 77 123 4567" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Enter password" class="form-input">
+      </div>
+      <button class="btn-primary" onclick="loginUser()">Login</button>
+      <p class="form-footer">Forgot password? <a href="#">Reset here</a></p>
+    </div>
+    <div id="registerForm" style="display:none">
+      <h2>Join Grocyfy Lanka 🛒</h2>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" placeholder="Nishanthi Kumari" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+94 77 123 4567" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Create password" class="form-input">
+      </div>
+      <button class="btn-primary" onclick="registerUser()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal modal-large">
+    <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+    <h2>Checkout 🛒</h2>
+    <div class="checkout-steps">
+      <div class="checkout-step active" id="step1">
+        <h3>📍 Delivery Address</h3>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="Your name" class="form-input" id="co-name">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" placeholder="+94 77 123 4567" class="form-input" id="co-phone">
+        </div>
+        <div class="form-group">
+          <label>Address Line 1</label>
+          <input type="text" placeholder="No. 45, Galle Road" class="form-input" id="co-addr1">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>City</label>
+            <select class="form-input" id="co-city">
+              <option>Colombo</option><option>Kandy</option><option>Galle</option>
+              <option>Negombo</option><option>Jaffna</option><option>Matara</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>District</label>
+            <input type="text" placeholder="Western" class="form-input" id="co-district">
+          </div>
+        </div>
+        <h3 style="margin-top:24px">💳 Payment Method</h3>
+        <div class="payment-options">
+          <label class="pay-option active" onclick="selectPayment(this)">
+            <input type="radio" name="payment" value="cod" checked>
+            <div class="pay-opt-content">
+              <span class="pay-opt-icon">💵</span>
+              <div>
+                <strong>Cash on Delivery</strong>
+                <small>Pay when your order arrives</small>
+              </div>
+              <span class="pay-opt-check">✓</span>
+            </div>
+          </label>
+          <label class="pay-option" onclick="selectPayment(this)">
+            <input type="radio" name="payment" value="card">
+            <div class="pay-opt-content">
+              <span class="pay-opt-icon">💳</span>
+              <div>
+                <strong>Credit / Debit Card</strong>
+                <small>Visa, Mastercard accepted</small>
+              </div>
+            </div>
+          </label>
+          <label class="pay-option" onclick="selectPayment(this)">
+            <input type="radio" name="payment" value="ezCash">
+            <div class="pay-opt-content">
+              <span class="pay-opt-icon">📱</span>
+              <div>
+                <strong>eZ Cash / mCash</strong>
+                <small>Mobile wallet payment</small>
+              </div>
+            </div>
+          </label>
+        </div>
+        <div class="checkout-summary">
+          <div class="summary-row"><span>Subtotal</span><span id="co-subtotal">Rs. 0</span></div>
+          <div class="summary-row"><span>Delivery</span><span class="free-tag">FREE</span></div>
+          <div class="summary-row total-row"><span>Total</span><span id="co-total">Rs. 0</span></div>
+        </div>
+        <button class="btn-primary" onclick="placeOrder()">Place Order →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal modal-success">
+    <div class="success-animation">
+      <div class="success-circle">✓</div>
+    </div>
+    <h2>Order Placed! 🎉</h2>
+    <p>Your groceries are being packed and will be delivered within <strong>30 minutes</strong>!</p>
+    <div class="order-id">Order #GL<span id="orderId"></span></div>
+    <div class="delivery-tracker">
+      <div class="tracker-step done">✓ Order Confirmed</div>
+      <div class="tracker-line"></div>
+      <div class="tracker-step active">🔄 Packing</div>
+      <div class="tracker-line"></div>
+      <div class="tracker-step">🚴 On the Way</div>
+      <div class="tracker-line"></div>
+      <div class="tracker-step">🏠 Delivered</div>
+    </div>
+    <button class="btn-primary" onclick="closeModal('successModal');closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- PRODUCT QUICK VIEW MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal modal-product">
+    <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    <div class="product-modal-content" id="productModalContent"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
