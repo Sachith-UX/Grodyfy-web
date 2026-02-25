@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grocyfy Lanka - Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8faf8; color: #333; }
+        .header { background: #16a34a; color: white; padding: 1rem; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .tabs { display: flex; margin-bottom: 2rem; }
+        .tab { padding: 1rem; background: #e5e7eb; border: none; cursor: pointer; flex: 1; }
+        .tab.active { background: #16a34a; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f1f5f9; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 0.25rem; cursor: pointer; margin: 0.25rem; }
+        .btn-primary { background: #16a34a; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-success { background: #059669; color: white; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; }
+        input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 0.25rem; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; margin: 5% auto; padding: 2rem; border-radius: 0.5rem; width: 90%; max-width: 600px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛒 Grocyfy Lanka - Admin Panel</h1>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('orders')">Orders</button>
+            <button class="tab" onclick="showTab('products')">Products</button>
+            <button class="tab" onclick="showTab('users')">Users</button>
+        </div>
+
+        <div id="orders" class="tab-content active">
+            <h2>Order Management</h2>
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="products" class="tab-content">
+            <h2>Product Management</h2>
+            <button class="btn btn-primary" onclick="showAddProductModal()">Add New Product</button>
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="users" class="tab-content">
+            <h2>User Management</h2>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Registered</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <h2>Add New Product</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category:</label>
+                    <select id="productCategory" required>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="rice-grains">Rice & Grains</option>
+                        <option value="dairy">Dairy & Eggs</option>
+                        <option value="spices">Spices</option>
+                        <option value="beverages">Beverages</option>
+                        <option value="meat-seafood">Meat & Seafood</option>
+                        <option value="bakery">Bakery</option>
+                        <option value="cleaning">Cleaning</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Unit:</label>
+                    <input type="text" id="productUnit" placeholder="e.g., 500g" required>
+                </div>
+                <div class="form-group">
+                    <label>Price (Rs.):</label>
+                    <input type="number" id="productPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Old Price (Rs., optional):</label>
+                    <input type="number" id="productOldPrice">
+                </div>
+                <div class="form-group">
+                    <label>Image URL:</label>
+                    <input type="url" id="productImg" required>
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <textarea id="productDesc" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+                <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/admin';
+        const ADMIN_KEY = 'grocyfy-admin-2025';
+
+        function getHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'admin-key': ADMIN_KEY
+            };
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`button[onclick="showTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'orders') loadOrders();
+            else if (tabName === 'products') loadProducts();
+            else if (tabName === 'users') loadUsers();
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/orders`, { headers: getHeaders() });
+                const data = await response.json();
+                const tbody = document.querySelector('#ordersTable tbody');
+                tbody.innerHTML = data.orders.map(order => `
+                    <tr>
+                        <td>${order.id}</td>
+                        <td>${order.address.name}<br><small>${order.address.phone}</small></td>
+                        <td>Rs. ${order.total}</td>
+                        <td>
+                            <select onchange="updateOrderStatus(${order.id}, this.value)">
+                                <option value="confirmed" ${order.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                <option value="preparing" ${order.status === 'preparing' ? 'selected' : ''}>Preparing</option>
+                                <option value="out-for-delivery" ${order.status === 'out-for-delivery' ? 'selected' : ''}>Out for Delivery</option>
+                                <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                        <td><button class="btn btn-primary" onclick="viewOrderDetails(${order.id})">View Details</button></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            try {
+                await fetch(`${API_BASE}/orders/${orderId}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ status })
+                });
+                alert('Order status updated!');
+            } catch (error) {
+                console.error('Error updating order:', error);
+                alert('Error updating order');
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/products`, { headers: getHeaders() });
+                const data = await response.json();
+                const tbody = document.querySelector('#productsTable tbody');
+                tbody.innerHTML = data.products.map(product => `
+                    <tr>
+                        <td>${product.id}</td>
+                        <td>${product.name}</td>
+                        <td>${product.category}</td>
+                        <td>Rs. ${product.price}</td>
+                        <td>
+                            <button class="btn btn-success" onclick="editProduct(${product.id})">Edit</button>
+                            <button class="btn btn-danger" onclick="deleteProduct(${product.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users`, { headers: getHeaders() });
+                const data = await response.json();
+                const tbody = document.querySelector('#usersTable tbody');
+                tbody.innerHTML = data.users.map(user => `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.phone}</td>
+                        <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function showAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('addProductModal').style.display = 'none';
+            document.getElementById('addProductForm').reset();
+        }
+
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const product = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                unit: document.getElementById('productUnit').value,
+                price: parseInt(document.getElementById('productPrice').value),
+                oldPrice: document.getElementById('productOldPrice').value ? parseInt(document.getElementById('productOldPrice').value) : null,
+                img: document.getElementById('productImg').value,
+                desc: document.getElementById('productDesc').value,
+                fresh: true
+            };
+
+            try {
+                await fetch(`${API_BASE}/products`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(product)
+                });
+                alert('Product added successfully!');
+                closeModal();
+                loadProducts();
+            } catch (error) {
+                console.error('Error adding product:', error);
+                alert('Error adding product');
+            }
+        });
+
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            try {
+                await fetch(`${API_BASE}/products/${id}`, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+                alert('Product deleted!');
+                loadProducts();
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                alert('Error deleting product');
+            }
+        }
+
+        function viewOrderDetails(orderId) {
+            // For now, just alert. You can expand this to show a modal with order details
+            alert(`View details for order ${orderId}`);
+        }
+
+        function editProduct(id) {
+            // For now, just alert. You can implement edit functionality
+            alert(`Edit product ${id} - Feature coming soon!`);
+        }
+
+        // Load initial data
+        window.onload = () => {
+            loadOrders();
+        };
+    </script>
+</body>
+</html>

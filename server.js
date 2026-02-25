@@ -163,10 +163,69 @@ app.get('/api/orders/:id', (req, res) => {
   res.json({ success: true, order });
 });
 
-// Get user orders (protected)
-app.get('/api/my-orders', authMiddleware, (req, res) => {
-  const userOrders = orders.filter(o => o.userId === req.user.id);
-  res.json({ success: true, orders: userOrders });
+// ---- ADMIN MIDDLEWARE ----
+function adminMiddleware(req, res, next) {
+  const adminKey = req.headers['admin-key'];
+  if (adminKey !== 'grocyfy-admin-2025') return res.status(403).json({ error: 'Admin access denied' });
+  next();
+}
+
+// ---- ADMIN ROUTES ----
+
+// Get all orders (admin)
+app.get('/api/admin/orders', adminMiddleware, (req, res) => {
+  res.json({ success: true, orders, total: orders.length });
+});
+
+// Update order status (admin)
+app.put('/api/admin/orders/:id', adminMiddleware, (req, res) => {
+  const order = orders.find(o => o.id === parseInt(req.params.id));
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  order.status = req.body.status || order.status;
+  res.json({ success: true, order });
+});
+
+// Get all products (admin)
+app.get('/api/admin/products', adminMiddleware, (req, res) => {
+  res.json({ success: true, products, total: products.length });
+});
+
+// Add new product (admin)
+app.post('/api/admin/products', adminMiddleware, (req, res) => {
+  const newProduct = {
+    id: products.length + 1,
+    ...req.body,
+    rating: req.body.rating || 4.5,
+    reviews: req.body.reviews || 0
+  };
+  products.push(newProduct);
+  res.json({ success: true, product: newProduct });
+});
+
+// Update product (admin)
+app.put('/api/admin/products/:id', adminMiddleware, (req, res) => {
+  const product = products.find(p => p.id === parseInt(req.params.id));
+  if (!product) return res.status(404).json({ error: 'Product not found' });
+  Object.assign(product, req.body);
+  res.json({ success: true, product });
+});
+
+// Delete product (admin)
+app.delete('/api/admin/products/:id', adminMiddleware, (req, res) => {
+  const index = products.findIndex(p => p.id === parseInt(req.params.id));
+  if (index === -1) return res.status(404).json({ error: 'Product not found' });
+  products.splice(index, 1);
+  res.json({ success: true, message: 'Product deleted' });
+});
+
+// Get all users (admin)
+app.get('/api/admin/users', adminMiddleware, (req, res) => {
+  res.json({ success: true, users, total: users.length });
+});
+
+// Serve admin page
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
 // Serve frontend (catch-all)
